@@ -1,8 +1,18 @@
+<p align="center"><img src="docs/presentation/images/banner-vi.png" alt="HiTechCloud Cloud Server cho Paymenter: Extension Paymenter bán Cloud Server của HiTechCloud: hoá đơn trả xong là đặt dịch vụ"></p>
+
 # HiTechCloud Cloud Server cho Paymenter
 
-[English](README.md) · Thuộc bộ [extension đại lý HiTechCloud cho Paymenter](https://github.com/hitechcloudvn/hitechcloud-paymenter-core)
+[English](README.md) · **Tiếng Việt**
 
-Server extension Paymenter **`HiTechCloudCloudserver`** để bán lại HiTechCloud Cloud Server (Cloud Server 2026, AMD EPYC, Cloud VDS, OpenClaw, Hermes Agent, VMware, Private Cloud, pay-as-you-go VPS) của [my.hitechcloud.vn](https://my.hitechcloud.vn) qua User API công khai. Khách đặt mua và thanh toán trên Paymenter của bạn; extension đặt dịch vụ trên tài khoản đại lý HiTechCloud và trả bằng số dư.
+Server extension Paymenter `HiTechCloudCloudserver` để bán lại Cloud Server 2026, AMD EPYC, Cloud VDS, OpenClaw, Hermes Agent, VMware, Private Cloud và VPS trả theo mức dùng của HiTechCloud. Khi khách trả hoá đơn đầu tiên trên Paymenter, extension đặt dịch vụ trên tài khoản [my.hitechcloud.vn](https://my.hitechcloud.vn) của bạn qua User API công khai và trả bằng số dư; hoá đơn gia hạn được trả thì dịch vụ cũng gia hạn. Dựng từ [hitechcloud-paymenter-core](https://github.com/hitechcloudvn/hitechcloud-paymenter-core), đã đóng gói trong zip phát hành.
+
+**Showcase**: [tính năng, luồng xử lý, thành phần](docs/presentation/SHOWCASE.vi.md) · **Bài giới thiệu**: [PowerPoint](docs/presentation/hitechcloud-paymenter-cloudserver-vi.pptx), [PDF](docs/presentation/hitechcloud-paymenter-cloudserver-vi.pdf)
+
+<p align="center"><img src="docs/presentation/images/features-vi.png" alt="Extension Paymenter làm được gì: Đặt đơn khi trả lần đầu; Nút điều khiển máy ảo; Gia hạn theo hoá đơn; Nhập bằng artisan; Tạm ngưng thật; Nâng cấp và chấm dứt"></p>
+
+## Cách hoạt động
+
+<p align="center"><img src="docs/presentation/images/flow-vi.png" alt="Trả hoá đơn đầu → Đặt đơn và trả tiền → Bàn giao máy chủ → Trả hoá đơn gia hạn"></p>
 
 ## Yêu cầu
 
@@ -10,7 +20,7 @@ Paymenter 1.6+, PHP 8.3+, tài khoản my.hitechcloud.vn có token cá nhân (`h
 
 ## Cài đặt
 
-1. Tải `hitechcloud-paymenter-cloudserver-vX.Y.Z.zip` ở [Releases](../../releases), giải nén vào `extensions/Servers/` (được `extensions/Servers/HiTechCloudCloudserver/`, thư viện kèm trong `lib/`; Guzzle dùng của Paymenter).
+1. Tải `hitechcloud-paymenter-cloudserver-vX.Y.Z.zip` ở [Releases](https://github.com/hitechcloudvn/hitechcloud-paymenter-cloudserver/releases), giải nén vào `extensions/Servers/` (được `extensions/Servers/HiTechCloudCloudserver/`, thư viện kèm trong `lib/`; Guzzle dùng của Paymenter).
 2. Admin → Servers → New: extension **HiTechCloud Cloud Server**. Môi trường **OTE sandbox** trước, token, *trả bằng số dư*, *gia hạn khi khách trả tiền*. Lưu; kết nối được kiểm tra.
 3. Nhập sản phẩm: `php artisan hitechcloud:import cloudserver --server=<mã server> --markup=1.2 --rounding=1000 --currency=VND` (thêm `--rate=` nếu tiền tệ không phải VND, `--publish` để hiện ngay, `--dry-run` để xem trước). Hoặc tự tạo sản phẩm và chọn sản phẩm HiTechCloud trong phần cài đặt server.
 
@@ -20,14 +30,14 @@ Paymenter 1.6+, PHP 8.3+, tài khoản my.hitechcloud.vn có token cá nhân (`h
 |---|---|
 | `createServer` (trả hoá đơn đầu) | `POST /order/{product_id}` với chu kỳ của gói, hostname/tên miền và tuỳ chọn cấu hình, rồi `POST /invoice/{id}/credit`. Mã được lưu ở thuộc tính dịch vụ; thử lại sau khi trả tiền lỗi chỉ trả hoá đơn đang mở. |
 | Trả hoá đơn gia hạn | Listener `Invoice\Paid` → `POST /service/{id}/renew` + trả số dư (Paymenter không có hook gia hạn; có thể tắt) |
-| `suspendServer` / `unsuspendServer` | Tạm ngưng / mở lại mọi máy ảo của dịch vụ (`POST /service/{id}/vms/{vm}/suspend|unsuspend`). |
+| `suspendServer` / `unsuspendServer` | Tạm ngưng / mở lại mọi máy ảo của dịch vụ (`POST /service/{id}/vms/{vm}/suspend\|unsuspend`). |
 | `terminateServer` | `POST /service/{id}/cancel` `immediate=true` (bỏ qua nếu gốc đã huỷ) |
 | `upgradeServer` | `POST /service/{id}/upgrade` với sản phẩm HiTechCloud của gói mới + trả số dư |
 | `getActions` | Trạng thái / hạn kế tiếp / tên miền / IP của dịch vụ gốc, nút Bật / Tắt / Khởi động lại VM (mọi VM của dịch vụ), tab HiTechCloud dữ liệu chỉ đọc |
 | `testConfig` | `GET /details` |
 | `php artisan hitechcloud:import` | Sản phẩm của nhóm, giá đã cộng markup, mỗi chu kỳ một gói (1/3/6 tháng, 1–5 năm) |
 
-## Giới hạn (nói thẳng)
+## Giới hạn
 
 - Thao tác User API không có sẽ **báo lỗi rõ ràng**, không giả thành công.
 - Dịch vụ gốc tính tiền vào tài khoản HiTechCloud của bạn từ lúc tạo, không phụ thuộc khách đã trả bạn hay chưa.
@@ -43,3 +53,7 @@ CI chạy bộ kiểm thử vòng đời dùng chung của lõi trên extension 
 ## Giấy phép
 
 MIT
+
+## Tài liệu dự án
+
+[Giấy phép](LICENSE) · [Chính sách bảo mật](SECURITY.md) · [Đóng góp](CONTRIBUTING.md) · [Quy tắc ứng xử](CODE_OF_CONDUCT.md) · [Hỗ trợ](SUPPORT.md) · [Nhật ký thay đổi](CHANGELOG.vi.md)
